@@ -15,6 +15,7 @@ import {
   transformerNotationWordHighlight,
 } from "@shikijs/transformers";
 import { transformerFileName } from "./src/utils/transformers/fileName";
+import { codeThemes } from "./src/utils/codeThemes";
 import { rehypeTableWrapper } from "./src/utils/rehypeTableWrapper";
 import {
   inlineTocDeprecation,
@@ -52,7 +53,7 @@ export default defineConfig({
       ],
     }),
     shikiConfig: {
-      themes: { light: "min-light", dark: "night-owl" },
+      themes: codeThemes,
       defaultColor: false,
       wrap: false,
       transformers: [

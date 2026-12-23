@@ -1,142 +1,32 @@
 ---
 import { getCollection } from "astro:content";
-import { getRelativeLocaleUrl } from "astro:i18n";
-import IconRss from "@/assets/icons/IconRss.svg";
-import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
-import Socials from "@/components/Socials.astro";
-import Card from "@/components/Card.astro";
-import LinkButton from "@/components/LinkButton.astro";
+import Desktop from "@/components/Desktop.astro";
+import Greeting from "@/components/Greeting.astro";
+import PostRow from "@/components/PostRow.astro";
+import { getAssetPath } from "@/utils/withBase";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { useTranslations } from "@/i18n";
 import config from "@/config";
-
-const { socials, posts: postsConfig } = config;
-
-const locale = Astro.currentLocale ?? config.site.lang;
-const t = useTranslations(locale);
-
-const posts = await getCollection("posts");
-const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
-const homePath = getRelativeLocaleUrl(locale, "");
-const postsPath = getRelativeLocaleUrl(locale, "posts");
+const posts = getSortedPosts(await getCollection("posts")).slice(
+  0,
+  config.posts.perIndex
+);
 ---
 
 <Layout>
-  <Header />
-  <main
-    id="main-content"
-    data-layout="index"
-    data-home-path={homePath}
-    class="app-layout my-1"
-  >
-    <section id="hero" class="border-border border-b pt-8 pb-6">
-      <header class="my-4 flex items-center gap-4 sm:my-8 sm:gap-6">
-        <img
-          id="hero-avatar"
-          src={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}avatar.jpg`}
-          alt="Pulkit"
-          width="96"
-          height="96"
-          class="border-accent size-16 shrink-0 rounded-full border-2 object-cover sm:size-24"
-        />
-        <h1 class="inline-block text-3xl font-bold sm:text-5xl">
-          Hi, I'm Pulkit
-        </h1>{" "}
-        <a
-          target="_blank"
-          href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`}
-          class="inline-block"
-          aria-label="RSS Feed"
-          title="RSS Feed"
-        >
-          <IconRss
-            width={20}
-            height={20}
-            class="stroke-accent scale-125 stroke-3 rtl:-rotate-90"
-          />
-          <span class="sr-only">RSS Feed</span>
+  <Desktop title="Pulkit’s blog" view="home" searchable={posts.length > 0}>
+    <Greeting home />
+    <section aria-labelledby="latest">
+      <div class="latest-heading">
+        <h2 id="latest">Latest posts</h2>
+        <a class="orange" href={getAssetPath("posts/")}>
+          All posts ↗
         </a>
-      </header>
-
-      <p class="text-accent mb-3 font-medium">
-        I write about{" "}
-        <span
-          id="hero-typed"
-          data-phrases='["things I learned today.","bugs I chased down.","tools I keep reaching for.","side projects."]'
-        >
-          things I learned today.
-        </span>
-      </p>
-      <p>
-        Engineering notes and debugging stories. Mostly about code and the tools
-        around it.
-      </p>
-      <p class="mt-2">
-        Read the <a class="hero-link" href={postsPath} set:text="posts" /> or
-        find me on the links below.
-      </p>
-      {socials.length > 0 && (
-        <div class="mt-4 flex max-sm:flex-col sm:items-center">
-          <div class="me-2 mb-1 whitespace-nowrap sm:mb-0">
-            {t.home.socialLinks}:
-          </div>
-          <Socials />
-        </div>
-      )}
+      </div>
+      {posts.map(post => (
+        <PostRow post={post} />
+      ))}
+      {!posts.length && <p class="first-note">My first post is on the way.</p>}
     </section>
-
-    {featuredPosts.length > 0 && (
-      <section
-        id="featured"
-        class:list={[
-          "pt-12 pb-6",
-          { "border-border border-b": recentPosts.length > 0 },
-        ]}
-      >
-        <h2 class="text-2xl font-semibold tracking-wide">{t.home.featured}</h2>
-        <ul>
-          {featuredPosts.map(data => (
-            <Card variant="h3" {...data} />
-          ))}
-        </ul>
-      </section>
-    )}
-
-    {recentPosts.length > 0 && (
-      <section id="recent-posts" class="pt-12 pb-6">
-        <h2 class="text-2xl font-semibold tracking-wide">
-          {t.home.recentPosts}
-        </h2>
-        <ul>
-          {recentPosts.slice(0, postsConfig.perIndex).map(data => (
-            <Card variant="h3" {...data} />
-          ))}
-        </ul>
-      </section>
-    )}
-
-    <div class="my-8 text-center">
-      <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
-        {t.home.allPosts}
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
-      </LinkButton>
-    </div>
-  </main>
-  <Footer />
+  </Desktop>
 </Layout>
-
-<script>
-  document.addEventListener("astro:page-load", () => {
-    const indexLayout = (document.querySelector("#main-content") as HTMLElement)
-      ?.dataset;
-    const baseRoot = import.meta.env.BASE_URL.replace(/\/?$/, "/");
-    if (indexLayout?.layout) {
-      sessionStorage.setItem("backUrl", indexLayout.homePath ?? baseRoot);
-    }
-  });
-</script>

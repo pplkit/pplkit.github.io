@@ -66,6 +66,9 @@ importers:
       '@pagefind/default-ui':
         specifier: ^1.6.0
         version: 1.6.0
+      '@shikijs/themes':
+        specifier: 4.5.0
+        version: 4.5.0
       '@shikijs/transformers':
         specifier: ^4.6.0
         version: 4.6.0

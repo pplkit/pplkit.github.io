@@ -1,34 +1,140 @@
 ---
 import config from "@/config";
-import LinkButton from "./LinkButton.astro";
-
-const { site, socials } = config;
-
+const { detailed = false } = Astro.props as { detailed?: boolean };
 const icons = import.meta.glob<{
   default: (_props: Record<string, unknown>) => unknown;
 }>("/src/assets/icons/socials/*.svg");
-
-const items = await Promise.all(
-  socials.map(async ({ name, url, linkTitle }) => {
-    const mod = await icons[`/src/assets/icons/socials/${name}.svg`]?.();
-    const Icon = mod?.default;
-    const title =
-      linkTitle ??
-      (url.startsWith("mailto:") || name === "mail"
-        ? `Send an email to ${site.title}`
-        : `${site.title} on ${name.charAt(0).toUpperCase() + name.slice(1)}`);
-    return { url, title, Icon };
+const links = await Promise.all(
+  config.socials.map(async ({ name, url }) => {
+    const Icon = (await icons[`/src/assets/icons/socials/${name}.svg`]?.())
+      ?.default;
+    const label =
+      (
+        { github: "GitHub", linkedin: "LinkedIn", mail: "Email" } as Record<
+          string,
+          string
+        >
+      )[name] ?? name;
+    const address = new URL(url).pathname.replace(/^\//, "").replace(/\/$/, "");
+    return {
+      Icon,
+      url,
+      label,
+      handle: name === "github" ? "@" + address : address,
+    };
   })
 );
 ---
 
-<div class="flex flex-wrap items-center gap-1">
-  {items.map(({ url, title, Icon }) =>
-    Icon ? (
-      <LinkButton href={url} class="p-2 hover:rotate-6 sm:p-1" title={title}>
-        <Icon class="inline-block size-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110" />
-        <span class="sr-only">{title}</span>
-      </LinkButton>
-    ) : null
-  )}
+<div
+  class:list={["contacts", { detailed }]}
+  role="group"
+  aria-label="Contact Pulkit"
+>
+  {links.map(({ Icon, url, label, handle }) => (
+    <a
+      href={url}
+      target={url.startsWith("mailto:") ? undefined : "_blank"}
+      rel="noopener noreferrer"
+      aria-label={label === "Email" ? "Email Pulkit" : "Pulkit on " + label}
+      title={label}
+    >
+      {Icon && <Icon aria-hidden="true" />}
+      <span>{label}</span>
+      {detailed && (
+        <>
+          <span class="handle">{handle}</span>
+          <span class="out" aria-hidden="true">
+            ↗
+          </span>
+        </>
+      )}
+    </a>
+  ))}
 </div>
+<style>
+  .contacts {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 24px);
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+  }
+  a :global(svg) {
+    width: 21px;
+    height: 21px;
+    flex: none;
+    transition: transform 0.2s;
+  }
+  a:is(:hover, :focus-visible) {
+    color: var(--contact-hover, var(--action));
+  }
+  a:is(:hover, :focus-visible) :global(svg) {
+    transform: translateY(-2px) rotate(-5deg);
+  }
+  .detailed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 18px 0;
+    border-block: 1px solid var(--border);
+  }
+  .detailed a {
+    justify-content: start;
+    min-height: 48px;
+    font-size: 15px;
+    gap: 11px;
+  }
+  .detailed a + a {
+    border-top: 1px dashed var(--border);
+  }
+  .handle {
+    margin-left: auto;
+    font-size: 14px;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+  .out {
+    font-size: 18px;
+    color: var(--action);
+  }
+  @media (max-width: 730px) {
+    .contacts:not(.detailed) {
+      gap: 3px;
+    }
+    .contacts:not(.detailed) a {
+      width: 44px;
+    }
+    .contacts:not(.detailed) span {
+      display: none;
+    }
+  }
+  @media (max-width: 530px) {
+    .detailed a {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 0 12px;
+      padding-block: 9px;
+      font-size: 14px;
+    }
+    .detailed a :global(svg) {
+      grid-area: 1/1/3/2;
+    }
+    .handle {
+      margin: 0;
+      font-size: 13px;
+      grid-area: 2/2;
+    }
+    .out {
+      grid-area: 1/3/3/4;
+    }
+  }
+</style>

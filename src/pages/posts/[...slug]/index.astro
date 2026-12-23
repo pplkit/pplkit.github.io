@@ -1,18 +1,16 @@
 ---
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import PostLayout from "@/layouts/PostLayout.astro";
+import { getAssetPath } from "@/utils/withBase";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Datetime from "@/components/Datetime.astro";
 import Tag from "@/components/Tag.astro";
 import { getPostSlug, getPostUrl } from "@/utils/getPostPaths";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { slugifyStr } from "@/utils/slugify";
 import { toTransitionName } from "@/utils/toTransitionName";
-import EditPost from "./_components/EditPost.astro";
 import ShareLinks from "./_components/ShareLinks.astro";
 import BackButton from "./_components/BackButton.astro";
-import BackToTopButton from "./_components/BackToTopButton.astro";
 import AdjacentPostNav from "./_components/AdjacentPostNav.astro";
 import PostToc from "./_components/PostToc.astro";
 import config from "@/config";
@@ -69,12 +67,12 @@ const {
   canonicalURL,
   pubDatetime,
   modDatetime,
-  timezone,
   tags,
-  hideEditPost,
   hideToc,
 } = post.data;
 
+const words = title.split(" ");
+const lastWord = words.pop();
 const { Content, headings } = await render(post);
 const tocHeadings = config.features.toc && !hideToc ? headings : [];
 
@@ -109,105 +107,145 @@ const ogImage = ogImageUrl
 >
   <Header />
 
-  <BackButton />
-
-  <main
-    id="main-content"
-    class:list={["app-layout", { "mt-8": !config.features.showBackButton }]}
-    data-pagefind-body
-  >
-    <h1
-      style={{ viewTransitionName: toTransitionName(post.id) }}
-      class="text-accent inline-block text-2xl font-bold sm:text-3xl"
-    >
-      {title}
-    </h1>
-
-    <div class="my-2 flex items-center gap-2">
-      <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
-      <span
-        aria-hidden="true"
-        class:list={[
-          "text-muted-foreground max-sm:hidden",
-          { hidden: !config.features.editPost?.enabled || hideEditPost },
-        ]}
-      >
-        |
-      </span>
-      <EditPost {hideEditPost} {post} class="max-sm:hidden" />
-    </div>
-
-    <div class="post-body mt-8">
+  <main id="main-content" class="notebook" data-pagefind-body>
+    <div class="reader-bar" data-pagefind-ignore>
+      <BackButton />
       <PostToc headings={tocHeadings} />
-      <article
-        id="article"
-        class:list={[
-          "w-full",
-          "app-prose max-w-app",
-          "prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)",
-        ]}
-      >
-        <Content />
-      </article>
     </div>
-
-    <hr class="my-8 border-dashed" />
-
-    <BackToTopButton headings={tocHeadings} />
-
-    <div class="sm:my-8 sm:flex sm:items-start sm:justify-between sm:gap-8">
-      <div class="mt-4 mb-8 flex items-start justify-between gap-4 sm:my-0">
-        <ul class="flex flex-wrap gap-4">
-          {tags.map(tag => (
-            <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />
-          ))}
-        </ul>
-        <EditPost class="flex-none sm:hidden" {hideEditPost} {post} />
-      </div>
-
-      <ShareLinks />
+    <h1 style={{ viewTransitionName: toTransitionName(post.id) }}>
+      {words.join(" ")}{" "}
+      <span>
+        {lastWord}
+        <svg aria-hidden="true" viewBox="0 0 130 14" preserveAspectRatio="none">
+          <path
+            d="M3 10 Q50 2 127 7 M20 11 Q68 5 116 10"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width="3"
+          />
+        </svg>
+      </span>
+    </h1>
+    <article id="article" class="app-prose w-full max-w-app">
+      <Content />
+    </article>
+    <div class="article-end" data-pagefind-ignore>
+      <ul class="flex flex-wrap gap-3">
+        {tags.map(tag => (
+          <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />
+        ))}
+      </ul>
+      <ShareLinks {canonicalURL} {title} />
     </div>
-
-    <hr class="my-8 border-dashed" />
-
+    <div class="reader-links" data-pagefind-ignore>
+      <a href="#main-content">↑ Back to top</a>
+      <a href={getAssetPath("posts/")}>All posts →</a>
+    </div>
     <AdjacentPostNav {prevPost} {nextPost} />
   </main>
   <Footer />
 </PostLayout>
-
+<style>
+  .notebook {
+    width: min(736px, 100% - 32px);
+    margin: 0 auto;
+    overflow-wrap: anywhere;
+  }
+  .reader-bar,
+  .reader-links,
+  .article-end {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .reader-bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--background);
+    font-size: 14px;
+    min-height: 59px;
+    color: var(--muted-foreground);
+  }
+  .notebook h1 {
+    margin: 10px 0 32px;
+    font-size: 30px;
+    line-height: 36px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .notebook h1 span {
+    position: relative;
+  }
+  .notebook h1 svg {
+    position: absolute;
+    left: 0;
+    bottom: -0.16em;
+    height: 0.36em;
+    width: 100%;
+    color: light-dark(#ef995f, #be6731);
+    transform-origin: left;
+    animation: trace 0.58s ease-out 0.22s both;
+  }
+  @keyframes trace {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  #article :global(:is(h2, h3, h4, h5, h6)[id]) {
+    scroll-margin-top: 80px;
+  }
+  #article :global(.astro-code) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .notebook:has(#outline) #article :global(.toc-inline) {
+    display: none;
+  }
+  .article-end {
+    margin-top: 32px;
+    border-top: 1px dashed var(--border);
+    padding: 22px 0 8px;
+    align-items: baseline;
+  }
+  .reader-links {
+    font-size: 14px;
+    color: var(--action);
+    border-top: 1px solid var(--border);
+  }
+  .article-end ul {
+    min-width: 0;
+  }
+  .reader-links a {
+    padding-block: 14px;
+  }
+  .reader-links a:hover {
+    text-decoration: underline;
+  }
+  @media (min-width: 600px) and (max-width: 1199px) {
+    .notebook:has(#outline) {
+      width: min(736px, 100% - 240px);
+      margin-inline-start: clamp(16px, 100% - 952px, (100% - 736px) / 2);
+    }
+  }
+  @media (max-width: 639px) {
+    .notebook h1 {
+      font-size: 24px;
+      line-height: 32px;
+    }
+    .article-end {
+      flex-direction: column;
+      align-items: center;
+    }
+    .reader-bar {
+      font-size: 12px;
+      min-height: 48px;
+    }
+  }
+</style>
 <script is:inline data-astro-rerun>
-  function createProgressBar() {
-    const progressContainer = document.createElement("div");
-    progressContainer.className =
-      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
-
-    const progressBar = document.createElement("div");
-    progressBar.className = "progress-bar h-1 w-0 bg-accent";
-    progressBar.id = "myBar";
-
-    progressContainer.appendChild(progressBar);
-    document.body.appendChild(progressContainer);
-  }
-  createProgressBar();
-
-  function updateScrollProgress() {
-    document.addEventListener("scroll", () => {
-      const winScroll =
-        document.body.scrollTop || document.documentElement.scrollTop;
-      const height =
-        document.documentElement.scrollHeight -
-        document.documentElement.clientHeight;
-      const scrolled = (winScroll / height) * 100;
-      if (document) {
-        const myBar = document.getElementById("myBar");
-        if (myBar) {
-          myBar.style.width = scrolled + "%";
-        }
-      }
-    });
-  }
-  updateScrollProgress();
-
   function addHeadingLinks() {
     const headings = Array.from(
       document.querySelectorAll("#article :is(h2, h3, h4, h5, h6)")
@@ -218,6 +256,7 @@ const ogImage = ogImageUrl
       link.className =
         "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
       link.href = "#" + heading.id;
+      link.setAttribute("aria-label", "Link to " + heading.textContent);
 
       const span = document.createElement("span");
       span.ariaHidden = "true";
@@ -647,8 +686,4 @@ const ogImage = ogImageUrl
       window.__closeLightbox?.()
     );
   }
-
-  document.addEventListener("astro:after-swap", () =>
-    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
-  );
 </script>

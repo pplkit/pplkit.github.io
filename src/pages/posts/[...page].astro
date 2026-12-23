@@ -1,42 +1,239 @@
 ---
-import type { GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Breadcrumb from "@/components/Breadcrumb.astro";
-import Main from "@/components/Main.astro";
-import Card from "@/components/Card.astro";
-import Footer from "@/components/Footer.astro";
-import Pagination from "@/components/Pagination.astro";
+import Desktop from "@/components/Desktop.astro";
+import Socials from "@/components/Socials.astro";
+import PostRow from "@/components/PostRow.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { useTranslations } from "@/i18n";
+import { getUniqueTags } from "@/utils/getUniqueTags";
+import { getAssetPath } from "@/utils/withBase";
 import config from "@/config";
 
-export const getStaticPaths = (async ({ paginate }) => {
-  const posts = await getCollection("posts", ({ data }) => !data.draft);
-  return paginate(getSortedPosts(posts), { pageSize: config.posts.perPage });
-}) satisfies GetStaticPaths;
-
-const { page } = Astro.props;
-
-const locale = Astro.currentLocale ?? config.site.lang;
-const t = useTranslations(locale);
+export async function getStaticPaths() {
+  const posts = getSortedPosts(await getCollection("posts"));
+  // Preserve paginated URLs and always generate /posts/, even before the first article.
+  const pages = Math.max(1, Math.ceil(posts.length / config.posts.perPage));
+  return Array.from({ length: pages }, (_, i) => ({
+    params: { page: i ? String(i + 1) : undefined },
+    props: { posts, initialPage: i + 1 },
+  }));
+}
+const { posts, initialPage } = Astro.props;
+const topics = getUniqueTags(posts);
 ---
 
-<Layout title={`${t.pages.postsTitle} | ${config.site.title}`}>
-  <Header />
-
-  <Breadcrumb />
-
-  <Main pageTitle={t.pages.postsTitle} pageDesc={t.pages.postsDesc}>
-    <ul>
-      {page.data.map(data => (
-        <Card {...data} />
-      ))}
-    </ul>
-  </Main>
-
-  <Pagination {page} />
-
-  <Footer noMarginTop={page.lastPage > 1} />
+<Layout title={`Posts | ${config.site.title}`}>
+  <Desktop view="posts" title="Posts">
+    <div
+      id="archive"
+      data-size={config.posts.perPage}
+      data-initial={initialPage}
+      data-base={getAssetPath("posts/")}
+    >
+      {posts.length > 0 && (
+        <>
+          <div class="search-row">
+            <input
+              type="search"
+              id="search-posts"
+              maxlength="160"
+              placeholder="Search posts…"
+              aria-label="Search titles, topics and descriptions"
+            />
+            <button type="button" id="clear-search">
+              Clear
+            </button>
+          </div>
+          <div class="topics" role="group" aria-label="Filter by topic">
+            <button aria-pressed="true" data-topic="">
+              All
+            </button>
+            {topics.map(({ tagName }) => (
+              <button aria-pressed="false" data-topic={tagName}>
+                {tagName}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <div class="results" style={`--rows:${config.posts.perPage}`}>
+        {posts.map(post => (
+          <PostRow post={post} />
+        ))}
+        <div class="no-results" hidden={posts.length > 0}>
+          <svg
+            aria-hidden="true"
+            width="44"
+            height="40"
+            viewBox="0 0 36 32"
+            stroke="#27342a"
+            stroke-width="1.5"
+            shape-rendering="crispEdges"
+          >
+            <path fill="#ffba68" d="M2 5H4V3H15V5H18V8H32V10H34V28H2Z" />
+            <path fill="#fff9e9" d="M5 10H30V23H5Z" />
+            <path fill="#ffda6d" d="M2 13H34V27H32V29H4V27H2Z" />
+            <path stroke="#ffffff95" d="M4 15H32" />
+          </svg>
+          {posts.length ? (
+            <>
+              <strong>No matching posts</strong>
+              <button type="button" id="reset-results">
+                Clear filters
+              </button>
+            </>
+          ) : (
+            <>
+              <strong>No posts yet</strong>
+              <p>My first post is on the way.</p>
+            </>
+          )}
+        </div>
+      </div>
+      {posts.length > 0 && (
+        <div class="result-footer">
+          <span role="status" id="result-count"></span>
+          <div class="pager">
+            <button aria-label="Previous page" disabled>
+              ←
+            </button>
+            <span></span>
+            <button aria-label="Next page" disabled>
+              →
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+    <Socials />
+  </Desktop>
 </Layout>
+<script>
+  import "@/scripts/archive";
+</script>
+<style>
+  .search-row,
+  .topics,
+  .result-footer,
+  .pager,
+  .topics button {
+    display: flex;
+    align-items: center;
+  }
+  .search-row {
+    border: 1px solid #a2a496;
+    border-radius: 6px;
+    padding: 0 12px;
+    background: #fffef9;
+    box-shadow: inset 1px 1px 3px #17230814;
+    color-scheme: light;
+  }
+  .search-row input {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 0;
+    margin-right: 8px;
+  }
+  .search-row button,
+  .no-results button {
+    min-height: 44px;
+    color: var(--action);
+    font-size: 14px;
+  }
+  .no-results button {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .topics {
+    gap: 5px;
+    padding-block: 10px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .topics button {
+    justify-content: center;
+    padding: 0 12px;
+    min-height: 44px;
+    flex: none;
+    min-width: 44px;
+    border-radius: 5px;
+    font-size: 14px;
+    text-transform: capitalize;
+  }
+  .topics button:hover {
+    color: var(--action);
+  }
+  .topics button[aria-pressed="true"] {
+    background: #28392b;
+    color: #e2fcbb;
+    font-weight: 700;
+    box-shadow: inset 0 -3px #ff752d;
+  }
+  .results {
+    position: relative;
+    border-block: 1px solid var(--border);
+    min-height: calc(var(--rows) * 76px + 2px);
+  }
+  .results :global(.post-row) {
+    height: 76px;
+    padding-block: 4px;
+  }
+  .results :global(.post-row:first-child) {
+    border: 0;
+  }
+  .no-results {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .no-results strong {
+    font-size: 16px;
+  }
+  .result-footer {
+    justify-content: space-between;
+    height: 68px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 5px;
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+  }
+  .pager {
+    gap: 12px;
+  }
+  .pager button {
+    width: 44px;
+    height: 40px;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 700;
+    border: 1px solid #93958a;
+    background: linear-gradient(#fffef6, #dfded5);
+    box-shadow:
+      inset 0 2px 1px #fff,
+      0 2px #96988d;
+  }
+  .pager button:disabled {
+    opacity: 0.45;
+    box-shadow: none;
+  }
+  .pager button:enabled:hover {
+    color: var(--action);
+  }
+  @media (max-width: 460px) {
+    .pager {
+      gap: 6px;
+    }
+    .result-footer {
+      font-size: 12px;
+    }
+    .topics button {
+      padding-inline: 8px;
+      font-size: 13px;
+    }
+  }
+</style>

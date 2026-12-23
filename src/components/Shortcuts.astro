@@ -1,0 +1,31 @@
+---
+import { getAssetPath } from "@/utils/withBase";
+---
+
+<div class="files" role="group" aria-label="Desktop shortcuts">
+  <a href={getAssetPath("about/")} class="profilefile">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <path fill="#fff9e8" d="M6 2H25L34 11V38H6Z" />
+      <path fill="#d7d5c7" d="M25 2V11H34Z" />
+      <path fill="#db925f" d="M15 14V10H23V14H25V18H23V20H16V18H14V14Z" />
+      <path fill="#44382a" d="M14 14V10H16V8H23V10H25V14H22V12H17V14Z" />
+      <path fill="#91c8b1" d="M11 29V25H13V23H17V21H22V23H26V25H28V29Z" />
+      <path stroke="#777968" d="M11 33H28" />
+    </svg>
+    <span>About me</span>
+  </a>
+  <a href={getAssetPath("posts/")} class="allfiles">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <path fill="#e09c39" d="M2 7H4V5H15V7H18V10H36V12H38V34H2Z" />
+      <path fill="#f7f5e8" d="M7 12H14V9H33V28H7Z" />
+      <path stroke="#79817d" d="M16 12H30M10 15H28" />
+      <g class="folderpath">
+        <path fill="#ffda6d" d="M2 18H20V16H38V33H36V35H4V33H2Z" />
+        <path stroke="#fff1b5" d="M4 20H22V18H36" />
+        <path stroke="#d69735" d="M5 32H35" />
+        <path fill="#fff8e7" d="M14 23H26V28H14Z" />
+      </g>
+    </svg>
+    <span>Posts</span>
+  </a>
+</div>

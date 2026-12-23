@@ -1,0 +1,62 @@
+---
+import Header from "./Header.astro";
+import Shortcuts from "./Shortcuts.astro";
+import { getAssetPath } from "@/utils/withBase";
+import "@/styles/desktop.css";
+type Props = {
+  view: "home" | "about" | "posts";
+  title: string;
+  searchable?: boolean;
+};
+const { view, title, searchable = false } = Astro.props;
+---
+
+<Header />
+<main id="main-content" class="desktop">
+  <canvas class="land" width="560" height="350" aria-hidden="true"></canvas>
+  <div class="fireflies" aria-hidden="true">
+    {Array.from({ length: 18 }, (_, i) => (
+      <i
+        style={`left:${(i * 37 + 2) % 99}%;top:${64 + ((i * 13) % 35)}%;animation-delay:-${i * 0.7}s`}
+      />
+    ))}
+  </div>
+  {view === "home" && <Shortcuts />}
+  <div class:list={["computer", view]}>
+    <div class="cap">
+      {view !== "home" && <a href={getAssetPath("")}>← Home</a>}
+      {view !== "home" && <div class="vents"></div>}
+      {view === "posts" ? <h1>{title}</h1> : <span>{title}</span>}
+      {view === "home" && (
+        <>
+          <div class="vents"></div>
+          {searchable && (
+            <a
+              href={getAssetPath("posts/#search-posts")}
+              aria-label="Search all posts"
+            >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="10" cy="10" r="7" />
+                <path d="M15 15L21 21" />
+              </svg>
+              Search
+            </a>
+          )}
+        </>
+      )}
+    </div>
+    <slot />
+  </div>
+</main>
+<script>
+  import "@/scripts/landscape";
+</script>

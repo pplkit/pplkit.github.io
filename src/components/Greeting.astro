@@ -1,0 +1,30 @@
+---
+import { getAssetPath } from "@/utils/withBase";
+import Socials from "./Socials.astro";
+const { home = false } = Astro.props as { home?: boolean };
+---
+
+<div class="recess">
+  <div class="greeting">
+    <span class="portrait">
+      <img src={getAssetPath("avatar.jpg")} alt="" width="84" height="84" />
+      {home && (
+        <>
+          <i></i>
+          <i></i>
+        </>
+      )}
+    </span>
+    <div>
+      <h1 data-type={home}>
+        Hi, I’m Pulkit<span>.</span>
+      </h1>
+      <p data-type={home}>
+        {home
+          ? "I write about AI systems, tools I try and what I learn along the way."
+          : "Welcome to my corner of the internet."}
+      </p>
+      {home && <Socials />}
+    </div>
+  </div>
+</div>

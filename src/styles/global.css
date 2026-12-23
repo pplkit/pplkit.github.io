@@ -53,67 +53,6 @@
   transform: none;
 }
 
-/* Hero entrance */
-#hero > h1,
-#hero > p,
-#hero > div {
-  animation: hero-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-#hero > p {
-  animation-delay: 0.12s;
-}
-#hero > p + p {
-  animation-delay: 0.22s;
-}
-#hero > div {
-  animation-delay: 0.32s;
-}
-@keyframes hero-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Inline link in the hero intro */
-.hero-link {
-  text-decoration: underline dashed;
-  text-underline-offset: 4px;
-}
-.hero-link:hover {
-  color: var(--accent);
-}
-
-/* Avatar */
-#hero > header {
-  animation: hero-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-#hero-avatar {
-  transition:
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.4s ease;
-}
-#hero-avatar:hover {
-  transform: scale(1.06) rotate(-3deg);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent);
-}
-
-/* Typewriter caret */
-#hero-typed.typed::after {
-  content: "|";
-  margin-left: 1px;
-  animation: caret-blink 0.9s steps(1) infinite;
-}
-@keyframes caret-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
 /* Post cards: slide right and lift on hover */
 #main-content li.my-6 {
   transition:
@@ -151,26 +90,6 @@
   transform: scaleX(1);
 }
 
-/* Theme toggle: spin on hover */
-#theme-btn {
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-#theme-btn:hover {
-  transform: rotate(25deg) scale(1.1);
-}
-
-/* Social icons: bounce */
-a[href^="https://github.com"] svg,
-a[href^="https://www.linkedin.com"] svg,
-a[href^="mailto:"] svg {
-  transition: transform 0.25s ease;
-}
-a[href^="https://github.com"]:hover svg,
-a[href^="https://www.linkedin.com"]:hover svg,
-a[href^="mailto:"]:hover svg {
-  transform: translateY(-3px) scale(1.15);
-}
-
 /* Reading progress bar on posts */
 #reading-progress {
   position: fixed;
@@ -179,23 +98,38 @@ a[href^="mailto:"]:hover svg {
   z-index: 60;
   height: 3px;
   width: 0;
-  background: linear-gradient(
-    90deg,
-    var(--accent),
-    color-mix(in srgb, var(--accent) 50%, white)
-  );
+  background: #ff752d;
   transition: width 0.1s linear;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal,
-  #hero > header,
-  #hero > h1,
-  #hero > p,
-  #hero > div {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
     opacity: 1;
     transform: none;
-    animation: none;
-    transition: none;
   }
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+pre,
+code,
+kbd,
+samp {
+  font-family: "JetBrains Mono", monospace;
+}
+/* Diagram pairs: "x.png" followed by "x-dark.png" swap with the theme. */
+html:not([data-theme="dark"]) #article img[src$="-dark.png"],
+html[data-theme="dark"] #article img:has(+ img[src$="-dark.png"]) {
+  display: none;
 }

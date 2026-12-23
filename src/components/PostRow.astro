@@ -1,0 +1,43 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { toTransitionName } from "@/utils/toTransitionName";
+import { resolveTimezone } from "@/utils/resolveTimezone";
+import config from "@/config";
+type Props = { post: CollectionEntry<"posts"> };
+const { id, filePath, data } = Astro.props.post;
+const date = data.modDatetime ?? data.pubDatetime;
+const stamp = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: resolveTimezone(data.timezone || config.site.timezone),
+}).format(date);
+---
+
+<a
+  class="post-row"
+  href={getPostUrl(id, filePath, Astro.currentLocale)}
+  title={data.title}
+  data-tags={JSON.stringify(data.tags)}
+  data-description={data.description}
+>
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 36 32"
+    stroke="#27342a"
+    stroke-width="1.5"
+    shape-rendering="crispEdges"
+  >
+    <path fill="#fffdf5" d="M7 2H23L29 8V30H7Z" />
+    <path fill="var(--sheet,#f7ad68)" d="M22 2V9H29M10 13H26V19H10Z" />
+    <path d="M10 23H25M10 26H19" />
+  </svg>
+  <span class="post-caption">
+    <strong transition:name={toTransitionName(id)}>{data.title}</strong>
+    <small>{data.tags.join(" · ")}</small>
+  </span>
+  <time datetime={date.toISOString()}>{stamp}</time>
+  <span class="row-arrow" aria-hidden="true">
+    →
+  </span>
+</a>

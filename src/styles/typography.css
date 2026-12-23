@@ -121,10 +121,18 @@
   /* ===== Code Blocks & Syntax Highlighting ===== */
   .astro-code {
     @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
+
+    span {
+      font-style: var(--shiki-light-font-style, normal);
+    }
   }
 
   html[data-theme="dark"] .astro-code {
     @apply bg-(--shiki-dark-bg) text-(--shiki-dark) [&_span]:text-(--shiki-dark);
+
+    span {
+      font-style: var(--shiki-dark-font-style, normal);
+    }
   }
 
   /* Styles for Shiki transformers */
